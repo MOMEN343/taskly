@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:firebase_auth_training/features/analytics/data/firebase_analytics_service.dart';
+import 'package:firebase_auth_training/features/analytics/providers/analytics_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
@@ -10,6 +12,10 @@ class AuthController extends AsyncNotifier<void> {
     return ref.read(authRepositoryProvider);
   }
 
+  FirebaseAnalyticsService get _analyticsService {
+    return ref.read(firebaseAnalyticsServiceProvider);
+  }
+
   @override
   FutureOr<void> build() {}
 
@@ -18,6 +24,12 @@ class AuthController extends AsyncNotifier<void> {
 
     state = await AsyncValue.guard(() async {
       await _authRepository.signIn(email: email, password: password);
+
+      try {
+        await _analyticsService.logLogin();
+      } catch (_) {
+        // Analytics failure should not affect authentication.
+      }
     });
   }
 
@@ -34,6 +46,12 @@ class AuthController extends AsyncNotifier<void> {
         password: password,
         name: name,
       );
+
+      try {
+        await _analyticsService.logSignUp();
+      } catch (_) {
+        // Analytics failure should not affect authentication.
+      }
     });
   }
 
@@ -47,6 +65,14 @@ class AuthController extends AsyncNotifier<void> {
 
   Future<String> getIdToken({bool forceRefresh = false}) {
     return _authRepository.getIdToken(forceRefresh: forceRefresh);
+  }
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(
+      () => ref.read(authRepositoryProvider).sendPasswordResetEmail(email),
+    );
   }
 }
 

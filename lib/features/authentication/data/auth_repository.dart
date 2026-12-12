@@ -73,6 +73,12 @@ class AuthRepository {
 
   Stream<User?> get authStateChanges => _firebaseAuth.userChanges();
 
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _firebaseAuth.sendPasswordResetEmail(
+      email: email,
+    );
+  }
   String _getErrorMessage(String code) {
     switch (code) {
       case 'invalid-email':

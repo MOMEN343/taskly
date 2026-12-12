@@ -1,5 +1,6 @@
 import 'package:firebase_auth_training/features/authentication/controllers/auth_controller.dart';
 import 'package:firebase_auth_training/features/authentication/exceptions/auth_exception.dart';
+import 'package:firebase_auth_training/features/authentication/screens/forgot_password_screen.dart';
 import 'package:firebase_auth_training/features/authentication/screens/register_screen.dart';
 import 'package:firebase_auth_training/features/widgets/auth_header.dart';
 import 'package:firebase_auth_training/features/widgets/auth_text_field.dart';
@@ -147,6 +148,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                   ),
 
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const ForgotPasswordScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text('Forgot Password?'),
+                    ),
+                  ),
                   const SizedBox(height: 30),
 
                   ElevatedButton(

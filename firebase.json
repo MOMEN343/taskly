@@ -1,1 +1,1 @@
-{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"fir-auth-training-14d3a","configurations":{"web":"1:797138025477:web:5a91162f735e1c5451306c"}}}}}}
+{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"fir-auth-training-14d3a","configurations":{"android":"1:797138025477:android:33198749f3d5e6f651306c","web":"1:797138025477:web:5a91162f735e1c5451306c"}}},"android":{"default":{"projectId":"fir-auth-training-14d3a","appId":"1:797138025477:android:33198749f3d5e6f651306c","fileOutput":"android/app/google-services.json"}}}}}
