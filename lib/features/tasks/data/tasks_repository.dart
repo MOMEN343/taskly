@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
 import '../model/task_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,8 +20,15 @@ class TasksRepository {
     return _firestore.collection('users').doc(user.uid).collection('tasks');
   }
 
-  Future<void> addTask(TaskModel task) async {
-    await _tasksCollection.add(task.toMap());
+  void addTask(TaskModel task) {
+    _tasksCollection.add(task.toMap()).then(
+      (_) {
+        debugPrint('Task synced with Firestore');
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Task sync failed: $error');
+      },
+    );
   }
 
   Stream<List<TaskModel>> watchTasks() {
@@ -54,9 +62,14 @@ class TasksRepository {
 
   Future<void> deleteTask(String taskId) async {
     await _tasksCollection.doc(taskId).delete();
-  }
+  }  
 
-  Future<void> updateTask(TaskModel task) async {
-    await _tasksCollection.doc(task.id).update(task.toMap());
+  void updateTask(TaskModel task)   {
+    _tasksCollection.doc(task.id).update(task.toMap()).then(  
+      (_) => debugPrint('Task update synced with Firestor  e'),
+      onError: (Object error, StackTrace stackTrace) {  
+        debugPrint('Task update failed: $error'  );
+          },
+    );
   }
 }

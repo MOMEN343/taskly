@@ -21,10 +21,7 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for ios - '
@@ -60,5 +57,13 @@ class DefaultFirebaseOptions {
     authDomain: 'fir-auth-training-14d3a.firebaseapp.com',
     storageBucket: 'fir-auth-training-14d3a.firebasestorage.app',
     measurementId: 'G-9BGQNZG0K7',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyBY7THs35ZE9yBp8UG7g2DDh6xf4fvYplw',
+    appId: '1:797138025477:android:33198749f3d5e6f651306c',
+    messagingSenderId: '797138025477',
+    projectId: 'fir-auth-training-14d3a',
+    storageBucket: 'fir-auth-training-14d3a.firebasestorage.app',
   );
 }

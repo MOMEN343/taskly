@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "797138025477",
+    "project_id": "fir-auth-training-14d3a",
+    "storage_bucket": "fir-auth-training-14d3a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:797138025477:android:33198749f3d5e6f651306c",
+        "android_client_info": {
+          "package_name": "com.momen.firebase_auth_training"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBY7THs35ZE9yBp8UG7g2DDh6xf4fvYplw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

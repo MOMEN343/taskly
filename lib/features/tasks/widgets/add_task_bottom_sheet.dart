@@ -22,6 +22,8 @@ class _AddTaskBottomSheetState extends ConsumerState<AddTaskBottomSheet> {
   String _selectedCategory = TaskModel.defaultCategories.first;
   TaskPriority _selectedPriority = TaskPriority.medium;
 
+  bool _isSaving = false;
+
   @override
   void initState() {
     super.initState();
@@ -43,48 +45,56 @@ class _AddTaskBottomSheetState extends ConsumerState<AddTaskBottomSheet> {
 
 
   Future<void> _submitTask() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSaving || !_formKey.currentState!.validate()) return;
 
-    final task = TaskModel(
-      id: widget.task?.id ?? '',
-      title: _titleController.text.trim(),
-      description: _descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim(),
-      category: _selectedCategory,
-      createdAt: widget.task?.createdAt ?? DateTime.now(),
-      priority: _selectedPriority,
-      isCompleted: widget.task?.isCompleted ?? false,
-    );
+    setState(() => _isSaving = true);
 
-    final controller = ref.read(tasksControllerProvider.notifier);
-
-    if (widget.task == null) {
-      await controller.addTask(task);
-    } else {
-      await controller.editTask(task);
-    }
-
-    if (!mounted) return;
-
-    final result = ref.read(tasksControllerProvider);
-
-    if (result.hasError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to save task: ${result.error}'),
-          backgroundColor: AppColors.error,
-        ),
+    try {
+      final task = TaskModel(
+        id: widget.task?.id ?? '',
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim().isEmpty
+            ? null
+            : _descriptionController.text.trim(),
+        category: _selectedCategory,
+        createdAt: widget.task?.createdAt ?? DateTime.now(),
+        priority: _selectedPriority,
+        isCompleted: widget.task?.isCompleted ?? false,
       );
-      return;
-    }
 
-    Navigator.pop(context);
+      final controller = ref.read(tasksControllerProvider.notifier);
+
+      if (widget.task == null) {
+        await controller.addTask(task);
+      } else {
+        await controller.editTask(task);
+      }
+
+      if (!mounted) return;
+
+      final result = ref.read(tasksControllerProvider);
+
+      if (result.hasError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to save task: ${result.error}'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
+      }
+
+      Navigator.pop(context);
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
+  
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(tasksControllerProvider).isLoading;
-
+    final isLoading = _isSaving;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
