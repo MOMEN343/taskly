@@ -1,14 +1,16 @@
+import '../managers/app_constants.dart';
+
 class GreetingUtil {
   GreetingUtil._();
 
   static String get greeting {
     final hour = DateTime.now().hour;
-    if (hour < 12) {
-      return 'Good morning';
-    } else if (hour < 17) {
-      return 'Good afternoon';
+    if (hour < AppConstants.morningEndHour) {
+      return AppConstants.goodMorning;
+    } else if (hour < AppConstants.afternoonEndHour) {
+      return AppConstants.goodAfternoon;
     } else {
-      return 'Good evening';
+      return AppConstants.goodEvening;
     }
   }
 }

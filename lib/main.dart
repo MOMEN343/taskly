@@ -1,14 +1,16 @@
+import 'dart:ui';
+
 import 'package:firebase_auth_training/core/theme/app_theme.dart';
-import 'package:firebase_auth_training/features/authentication/screens/auth_gate.dart';
+import 'package:firebase_auth_training/features/authentication/presentation/managers/auth_strings.dart';
+import 'package:firebase_auth_training/features/authentication/presentation/pages/auth_gate_page.dart';
 import 'package:firebase_auth_training/features/notifications/data/firebase_messaging_service.dart';
+import 'package:firebase_auth_training/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:firebase_auth_training/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth_training/features/notifications/providers/notification_providers.dart';
-import 'dart:ui';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,10 +39,10 @@ class MyApp extends ConsumerWidget {
     ref.watch(notificationInitializationProvider);
 
     return MaterialApp(
-      title: 'Taskly',
+      title: AuthStrings.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const AuthGate(),
+      home: const AuthGatePage(),
     );
   }
 }

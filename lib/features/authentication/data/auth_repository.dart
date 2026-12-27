@@ -1,10 +1,17 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth_training/core/errors/error_mapper.dart';
+import 'package:firebase_auth_training/core/managers/error_strings.dart';
+import 'package:firebase_auth_training/core/managers/session_config.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_auth_training/features/authentication/exceptions/auth_exception.dart';
+import 'package:firebase_auth_training/features/authentication/data/exceptions/auth_exception.dart';
 
 class AuthRepository {
   final FirebaseAuth _firebaseAuth;
+  final FirebaseFirestore _firestore;
 
-  AuthRepository(this._firebaseAuth);
+  AuthRepository(this._firebaseAuth, this._firestore);
 
   Future<UserCredential> signUp({
     required String email,
@@ -27,7 +34,7 @@ class AuthRepository {
 
       return credential;
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_getErrorMessage(e.code));
+      throw AuthException(ErrorMapper.auth(e.code));
     }
   }
 
@@ -41,29 +48,44 @@ class AuthRepository {
         password: password,
       );
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_getErrorMessage(e.code));
+      throw AuthException(ErrorMapper.auth(e.code));
     }
   }
 
   Future<void> signOut() async {
+    // Wait for pending offline writes to finish before signing out.
+    try {
+      await _firestore.waitForPendingWrites().timeout(
+        SessionConfig.pendingWritesTimeout,
+      );
+    } on TimeoutException {
+      throw const AuthException(ErrorStrings.pendingSync);
+    }
+
     try {
       await _firebaseAuth.signOut();
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_getErrorMessage(e.code));
+      throw AuthException(ErrorMapper.auth(e.code));
     }
+
+    // Do NOT call `_firestore.terminate()` / `clearPersistence()` here:
+    // in FlutterFire it permanently shuts down the `FirebaseFirestore.instance`
+    // singleton and causes subsequent re-logins in the same session to hang.
+    // User isolation is enforced by clearing Riverpod user providers on sign-out
+    // and scoping Firestore collections under `users/{uid}/tasks`.
   }
 
   Future<String> getIdToken({bool forceRefresh = false}) async {
     final user = _firebaseAuth.currentUser;
 
     if (user == null) {
-      throw const AuthException('يجب تسجيل الدخول أولاً.');
+      throw const AuthException(ErrorStrings.signInRequired);
     }
 
     final token = await user.getIdToken(forceRefresh);
 
     if (token == null) {
-      throw const AuthException('تعذر الحصول على رمز المصادقة.');
+      throw const AuthException(ErrorStrings.tokenFailed);
     }
 
     return token;
@@ -75,44 +97,10 @@ class AuthRepository {
 
 
   Future<void> sendPasswordResetEmail(String email) async {
-    await _firebaseAuth.sendPasswordResetEmail(
-      email: email,
-    );
-  }
-  String _getErrorMessage(String code) {
-    switch (code) {
-      case 'invalid-email':
-        return 'البريد الإلكتروني غير صحيح.';
-
-      case 'user-disabled':
-        return 'تم تعطيل هذا الحساب.';
-
-      case 'user-not-found':
-        return 'لا يوجد حساب بهذا البريد الإلكتروني.';
-
-      case 'wrong-password':
-        return 'كلمة المرور غير صحيحة.';
-
-      case 'invalid-credential':
-        return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
-
-      case 'email-already-in-use':
-        return 'هذا البريد الإلكتروني مستخدم بالفعل.';
-
-      case 'weak-password':
-        return 'كلمة المرور ضعيفة.';
-
-      case 'operation-not-allowed':
-        return 'طريقة تسجيل الدخول هذه غير مفعّلة.';
-
-      case 'too-many-requests':
-        return 'محاولات كثيرة، حاول مرة أخرى لاحقاً.';
-
-      case 'network-request-failed':
-        return 'تحقق من اتصال الإنترنت وحاول مرة أخرى.';
-
-      default:
-        return 'حدث خطأ أثناء المصادقة، حاول مرة أخرى.';
+    try {
+      await _firebaseAuth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(ErrorMapper.auth(e.code));
     }
   }
 }
