@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../managers/app_dimensions.dart';
+import '../managers/app_text_styles.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -19,44 +21,41 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.primary,
-        elevation: 0,
+        elevation: AppDimensions.elevationNone,
         centerTitle: false,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 18,
-        ),
-        hintStyle: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 14,
-        ),
+        contentPadding: AppDimensions.inputContentPadding,
+        hintStyle: AppTextStyles.bodySecondary,
         prefixIconColor: AppColors.textSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppDimensions.radius14),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppDimensions.radius14),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.secondary, width: 1.5),
+          borderRadius: BorderRadius.circular(AppDimensions.radius14),
+          borderSide: const BorderSide(
+            color: AppColors.secondary,
+            width: AppDimensions.borderWidthFocused,
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.secondary,
           foregroundColor: AppColors.surface,
-          elevation: 0,
-          minimumSize: const Size(double.infinity, 56),
+          elevation: AppDimensions.elevationNone,
+          minimumSize: const Size(double.infinity, AppDimensions.buttonHeight),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppDimensions.radius16),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          textStyle: AppTextStyles.buttonLabel,
         ),
       ),
     );

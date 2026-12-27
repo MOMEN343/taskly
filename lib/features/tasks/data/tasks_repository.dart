@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth_training/features/tasks/data/models/task_model.dart';
 import 'package:flutter/material.dart';
-
-import '../model/task_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class TasksRepository {
@@ -64,12 +63,12 @@ class TasksRepository {
     await _tasksCollection.doc(taskId).delete();
   }  
 
-  void updateTask(TaskModel task)   {
-    _tasksCollection.doc(task.id).update(task.toMap()).then(  
-      (_) => debugPrint('Task update synced with Firestor  e'),
-      onError: (Object error, StackTrace stackTrace) {  
-        debugPrint('Task update failed: $error'  );
-          },
+  void updateTask(TaskModel task) {
+    _tasksCollection.doc(task.id).update(task.toMap()).then(
+      (_) => debugPrint('Task update synced with Firestore'),
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Task update failed: $error');
+      },
     );
   }
 }
